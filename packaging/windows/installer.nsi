@@ -4,10 +4,10 @@ Unicode true
 !include "FileFunc.nsh"
 
 !ifndef VERSION
-  !define VERSION "1.5.0"
+  !define VERSION "1.5.1"
 !endif
 !ifndef VERSION4
-  !define VERSION4 "1.5.0.0"
+  !define VERSION4 "1.5.1.0"
 !endif
 !ifndef STAGE
   !error "STAGE must point to the standalone tree"
@@ -60,11 +60,11 @@ Section "Z-ZIP" SecMain
   SetOutPath "$INSTDIR"
   ; Explorer keeps the classic shell extension DLL mapped. Rename the old copy
   ; so the upgrade can place the new build; Explorer picks it up on restart.
-  Delete "$INSTDIRin\z-zip-shell.dll.old"
+  Delete "$INSTDIR\bin\z-zip-shell.dll.old"
   ClearErrors
-  Rename "$INSTDIRin\z-zip-shell.dll" "$INSTDIRin\z-zip-shell.dll.old"
+  Rename "$INSTDIR\bin\z-zip-shell.dll" "$INSTDIR\bin\z-zip-shell.dll.old"
   IfErrors 0 +2
-    Rename "$INSTDIRin\z-zip-shell.dll" "$INSTDIRin\z-zip-shell.dll.old2"
+    Rename "$INSTDIR\bin\z-zip-shell.dll" "$INSTDIR\bin\z-zip-shell.dll.old2"
   File /r "${STAGE}\*.*"
   WriteUninstaller "$INSTDIR\uninstall.exe"
   CreateDirectory "$SMPROGRAMS\Z-ZIP"

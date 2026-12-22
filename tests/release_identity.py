@@ -22,4 +22,13 @@ rpm = f'{base}-{release}.red80'
 assert f'= {rpm};' in read('tests/guest-init.sh'), f'Guest must test {rpm}'
 for suffix in (f'{rpm}.x86_64.rpm', f'{version}-x86_64.AppImage', f'{version}-sources.tar.gz'):
     assert 'z-zip-' + suffix in read('README.md'), suffix
+installer = read('packaging/windows/installer.nsi')
+assert f'!define VERSION "{version}"' in installer
+assert f'!define VERSION4 "{version}.0"' in installer
+assert f'z-zip-{version}-x64-setup.exe' in read('README.md')
+# A backspace in place of the path separator breaks upgrades of a mapped DLL.
+assert '\x08' not in installer
+shell = r'$INSTDIR\bin\z-zip-shell.dll'
+for suffix in ('.old', '.old2'):
+    assert f'Rename "{shell}" "{shell}{suffix}"' in installer
 print('RELEASE_IDENTITY_OK', version, rpm)

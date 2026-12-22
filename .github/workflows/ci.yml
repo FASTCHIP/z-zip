@@ -124,15 +124,18 @@ jobs:
         run: ctest --test-dir build --output-on-failure --no-tests=error
 
   windows-portable:
-    name: Windows portable C++ tests
+    name: Windows portable C++ and Explorer COM tests
     runs-on: windows-2022
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - name: Configure portable tests (no Qt, no engine)
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Configure portable tests and Explorer DLL (no Qt, no engine)
         shell: pwsh
         run: |
-          cmake -S . -B portable -G "Visual Studio 17 2022" -A x64 -DSEZ7_PORTABLE_TESTS_ONLY=ON
+          cmake -S . -B portable -G "Visual Studio 17 2022" -A x64 -DSEZ7_PORTABLE_TESTS_ONLY=ON -DSEZ7_SHELL_TESTS=ON
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Build portable tests
         shell: pwsh
@@ -288,6 +291,9 @@ jobs:
         run: |
           python tests/windows_shell_menu.py --dll build\Release\z-zip-shell.dll
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Check Explorer COM object and server lifetime
+        shell: pwsh
+        run: python tests/windows_shell_lifetime.py --dll build\Release\z-zip-shell.dll
       - name: Run windows_gui_smoke.py (offscreen + isolated Windows desktop)
         shell: pwsh
         run: |

@@ -12,6 +12,7 @@
 #include <shellapi.h>
 
 #include <algorithm>
+#include <atomic>
 #include <cwchar>
 #include <cwctype>
 #include <string>
@@ -23,7 +24,15 @@ const GUID CLSID_ZZipShell = {0x6e2b7c54, 0x3a1d, 0x4f8b, {0x9c, 0x21, 0x7d, 0x5
 const wchar_t *const kClsidText = L"{6E2B7C54-3A1D-4F8B-9C21-7D5E2A9B4C10}";
 
 HMODULE g_module = nullptr;
-LONG g_locks = 0;
+// LockServer is optional. Every live COM object must also keep the DLL busy.
+std::atomic<LONG> g_moduleRefs{0};
+
+struct ModuleRef final {
+    ModuleRef() noexcept { ++g_moduleRefs; }
+    ~ModuleRef() { --g_moduleRefs; }
+    ModuleRef(const ModuleRef &) = delete;
+    ModuleRef &operator=(const ModuleRef &) = delete;
+};
 
 enum class Verb {
     None, Open, Add, Add7z, AddZip, AddIso, Convert, ExtractHere, ExtractFolder, ExtractTo, Test, Combine
@@ -388,6 +397,7 @@ private:
         return actions;
     }
 
+    ModuleRef m_moduleRef; // First member: released last, after all other members.
     LONG m_refs = 1;
     std::vector<std::wstring> m_paths;
     std::vector<Action> m_actions;
@@ -419,12 +429,13 @@ public:
         return hr;
     }
     HRESULT STDMETHODCALLTYPE LockServer(BOOL lock) override {
-        if (lock) ::InterlockedIncrement(&g_locks);
-        else ::InterlockedDecrement(&g_locks);
+        if (lock) ++g_moduleRefs;
+        else --g_moduleRefs;
         return S_OK;
     }
 
 private:
+    ModuleRef m_moduleRef; // First member: released last, after all other members.
     LONG m_refs = 1;
 };
 
@@ -441,7 +452,7 @@ STDAPI DllGetClassObject(REFCLSID clsid, REFIID riid, LPVOID *out) {
 }
 
 STDAPI DllCanUnloadNow(void) {
-    return g_locks == 0 ? S_OK : S_FALSE;
+    return g_moduleRefs.load() == 0 ? S_OK : S_FALSE;
 }
 
 STDAPI DllRegisterServer(void) {

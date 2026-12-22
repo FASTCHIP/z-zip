@@ -130,7 +130,19 @@ def labels_for(dll, vtable, paths):
         for index in range(user32.GetMenuItemCount(sub)):
             user32.GetMenuStringW(sub, index, buf, 512, 0x400)
             labels.append(buf.value)
-    user32.DestroyMenu(menu)
+    # Explorer can retain only the menu, then ask for the canonical verb later.
+    proto_ul(fvt[2])(factory)
+    proto_ul(svt[2])(shell)
+    command = ctypes.WINFUNCTYPE(HRESULT, ctypes.c_void_p, ctypes.c_size_t, wt.UINT,
+                                  ctypes.c_void_p, ctypes.c_void_p, wt.UINT)(cvt[5])
+    try:
+        for index in range(len(labels)):
+            verb = ctypes.create_unicode_buffer(128)
+            assert command(ctx, index, 4, None, verb, len(verb)) == 0  # GCS_VERBW
+            assert verb.value
+    finally:
+        user32.DestroyMenu(menu)
+        proto_ul(cvt[2])(ctx)
     return labels
 
 
@@ -195,6 +207,10 @@ def main():
     assert len(combine) == 4 and any('Объединить части' in label or 'Combine parts' in label
                                      for label in combine), combine
     print('PART MENU PASS:', combine)
+
+    drive = labels_for(dll, vtable, [here.anchor])
+    assert len(drive) == 5 and open_label == drive[-1], drive
+    print('DRIVE MENU PASS:', drive)
 
     background = labels_for(dll, vtable, [])
     assert len(background) == 1 and 'Z-ZIP' in background[0], background

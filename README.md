@@ -4,20 +4,22 @@
 
 > **Почему Z-ZIP?** Название — это отсылка к **7-Zip** с визуально похожим именем: «Z» вместо «7» и та же классическая двухпанельная компоновка. Z-ZIP — независимый проект FASTCHIP, не официальный выпуск 7-Zip и не связан с Игорем Павловым; открытый движок 7-Zip 26.06 используется по его лицензии.
 
-**[Скачать 1.5.0](https://github.com/FASTCHIP/z-zip/releases/latest)** · [Установка](#установка) · [Скриншоты](#скриншоты) · [Сборка](#сборка) · [Справка](deploy/help-ru.txt) · [English help](deploy/help-en.txt)
+**[Скачать 1.5.1](https://github.com/FASTCHIP/z-zip/releases/latest)** · [Установка](#установка) · [Скриншоты](#скриншоты) · [Сборка](#сборка) · [Справка](deploy/help-ru.txt) · [English help](deploy/help-en.txt)
 
-![Z-ZIP 1.5.0: слева открыт архив Экспедиция.zip, справа — папка Проекты](docs/screenshots/1.4.0/light.png)
+![Z-ZIP: слева открыт архив Экспедиция.zip, справа — папка Проекты](docs/screenshots/1.4.0/light.png)
 
 **РЕД ОС 8 x86_64 · Windows 11 x64** · X11 и Wayland · Русский и английский интерфейс · Светлая и тёмная темы
 
-## Скачать 1.5.0
+## Скачать 1.5.1
+
+**Windows:** устранена преждевременная выгрузка расширения Z-ZIP, из-за которой мог перезапускаться Проводник. После обновления перезапустите Проводник или выйдите из учётной записи и войдите снова.
 
 | Файл | Когда выбрать |
 | --- | --- |
-| [RPM для РЕД ОС 8](https://github.com/FASTCHIP/z-zip/releases/latest/download/z-zip-1.5.0-1.red80.x86_64.rpm) | Установка в систему и команды 7-Zip в контекстном меню файлового менеджера. |
-| [AppImage для Linux x86_64](https://github.com/FASTCHIP/z-zip/releases/latest/download/z-zip-1.5.0-x86_64.AppImage) | Запуск без установки и без расширений системного меню. |
-| [Установщик Windows x64](https://github.com/FASTCHIP/z-zip/releases/latest/download/z-zip-1.5.0-x64-setup.exe) | Установка для текущего пользователя без администратора; VC++ runtime, шрифты, справка, лицензии и подменю Z-ZIP в классическом контекстном меню Проводника внутри. В Windows 11 оно находится в «Показать дополнительные параметры». |
-| [Исходники с Qt и кодеками](https://github.com/FASTCHIP/z-zip/releases/latest/download/z-zip-1.5.0-sources.tar.gz) | Комплект для сборки. В автоматически созданных GitHub архивах **Source code** нет исходников Qt. |
+| [RPM для РЕД ОС 8](https://github.com/FASTCHIP/z-zip/releases/latest/download/z-zip-1.5.1-1.red80.x86_64.rpm) | Установка в систему и команды 7-Zip в контекстном меню файлового менеджера. |
+| [AppImage для Linux x86_64](https://github.com/FASTCHIP/z-zip/releases/latest/download/z-zip-1.5.1-x86_64.AppImage) | Запуск без установки и без расширений системного меню. |
+| [Установщик Windows x64](https://github.com/FASTCHIP/z-zip/releases/latest/download/z-zip-1.5.1-x64-setup.exe) | Установка для текущего пользователя без администратора; VC++ runtime, шрифты, справка, лицензии и подменю Z-ZIP в классическом контекстном меню Проводника внутри. В Windows 11 оно находится в «Показать дополнительные параметры». |
+| [Исходники с Qt и кодеками](https://github.com/FASTCHIP/z-zip/releases/latest/download/z-zip-1.5.1-sources.tar.gz) | Комплект для сборки. В автоматически созданных GitHub архивах **Source code** нет исходников Qt. |
 | [SHA256SUMS](https://github.com/FASTCHIP/z-zip/releases/latest/download/SHA256SUMS) | Контрольные суммы четырёх файлов. RPM и установщик не подписаны. |
 
 Пакеты содержат собственные 7-Zip 26.06 и Qt 5.15.18. Системный 7-Zip не заменяется. Linux-пакеты проверены на РЕД ОС 8.0.3 x86_64; для других дистрибутивов нужны совместимые системные библиотеки, Debian 12 и 13 не проверялись. Windows-версия проверена на Windows 11 x64: установщик ставит приложение в профиль пользователя без администратора, кладёт app-local VC++ runtime, шрифты, справку и лицензии, а также регистрирует нативное подменю Z-ZIP в классическом контекстном меню Проводника (в Windows 11 — через «Показать дополнительные параметры»). Автономный каталог `standalone/` (bin + share/z-zip) можно собрать из исходников; см. `docs/plans/2026-12-16-windows-x64.md`.
@@ -67,18 +69,18 @@
 ### AppImage — без установки
 
 ```sh
-grep -F 'z-zip-1.5.0-x86_64.AppImage' SHA256SUMS | sha256sum -c - &&
-chmod +x z-zip-1.5.0-x86_64.AppImage &&
-./z-zip-1.5.0-x86_64.AppImage
+grep -F 'z-zip-1.5.1-x86_64.AppImage' SHA256SUMS | sha256sum -c - &&
+chmod +x z-zip-1.5.1-x86_64.AppImage &&
+./z-zip-1.5.1-x86_64.AppImage
 ```
 
-Если FUSE недоступен, запустите `./z-zip-1.5.0-x86_64.AppImage --appimage-extract-and-run`.
+Если FUSE недоступен, запустите `./z-zip-1.5.1-x86_64.AppImage --appimage-extract-and-run`.
 
 ### RPM — с интеграцией в рабочий стол
 
 ```sh
-grep -F 'z-zip-1.5.0-1.red80.x86_64.rpm' SHA256SUMS | sha256sum -c - &&
-sudo dnf install ./z-zip-1.5.0-1.red80.x86_64.rpm
+grep -F 'z-zip-1.5.1-1.red80.x86_64.rpm' SHA256SUMS | sha256sum -c - &&
+sudo dnf install ./z-zip-1.5.1-1.red80.x86_64.rpm
 ```
 
 После установки перезапустите файловый менеджер. В Z-ZIP нажмите **Ctrl+Alt+I**, чтобы выбрать команды контекстного меню. В RPM входят расширения для Caja 2, Nemo 3, Nautilus 4, Thunarx 3 и Dolphin KIO 5. Для работы нужна совместимая версия интерфейса расширений.
@@ -118,7 +120,7 @@ sudo dnf install ./z-zip-1.5.0-1.red80.x86_64.rpm
 
 Ответственность за проект и принимаемые решения несёт FASTCHIP. Названия продуктов и моделей принадлежат их правообладателям.
 
-[Компоненты и лицензии](THIRD_PARTY_NOTICES.md) · [Сообщить об ошибке](https://github.com/FASTCHIP/z-zip/issues) · [Изменения в 1.5.0](https://github.com/FASTCHIP/z-zip/releases/latest)
+[Компоненты и лицензии](THIRD_PARTY_NOTICES.md) · [Сообщить об ошибке](https://github.com/FASTCHIP/z-zip/issues) · [Изменения в 1.5.1](https://github.com/FASTCHIP/z-zip/releases/latest)
 
 ## Архитектура и ограничения
 
@@ -136,7 +138,7 @@ sudo dnf install ./z-zip-1.5.0-1.red80.x86_64.rpm
 
 ```sh
 python3 packaging/qt.py fetch
-python3 packaging/sources.py ~/rpmbuild/SOURCES/z-zip-1.5.0.tar.gz
+python3 packaging/sources.py ~/rpmbuild/SOURCES/z-zip-1.5.1.tar.gz
 rpmbuild -bb packaging/rpm/z-zip.spec
 ```
 
