@@ -16,6 +16,11 @@ on:
 permissions:
   contents: read
 
+# CTest captures Python output through pipes; the Windows default code page
+# cannot encode the Cyrillic file names in the shell menu regression.
+env:
+  PYTHONIOENCODING: utf-8
+
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
