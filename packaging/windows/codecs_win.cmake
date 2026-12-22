@@ -103,10 +103,11 @@ list(TRANSFORM lzip_sources PREPEND "${lzip_src}/")
 
 add_custom_command(OUTPUT "${lzip_exe}"
     COMMAND ${CMAKE_COMMAND} -E make_directory "${SEZ7_CODECS_BIN_DIR}" "${lzip_tmp}"
-    # The MinGW front end loads its own DLLs (libisl, libmpc, libzstd, ...) from
-    # its bin directory, and needs a real Windows temp directory.
+    # Keep the compiler's DLLs on PATH without embedding the runner's PATH
+    # in the MSBuild command. A trailing backslash in a quoted PATH entry
+    # can swallow the closing quote and hide the g++ executable from cmake -E.
     COMMAND ${CMAKE_COMMAND} -E env
-            "PATH=${sez7_mingw_bin};$ENV{PATH}"
+            "PATH=${sez7_mingw_bin};$ENV{SystemRoot}/System32;$ENV{SystemRoot}"
             "TMP=${lzip_tmp}" "TEMP=${lzip_tmp}" "TMPDIR=${lzip_tmp}"
             "${SEZ7_MINGW_GXX}" -O2 -DNDEBUG -std=c++11
             -include "${lzip_version_header}" -static -s
